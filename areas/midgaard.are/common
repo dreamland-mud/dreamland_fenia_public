@@ -67,7 +67,9 @@
 	    if (.tmp.mob.canSpeak(mob))
 		mob.say(._("Моя подружка Катя оставила меня..."));
 	    else mob.interpret("sob");
+	    return true;
 	}
+	return false;
     };
 
 })
