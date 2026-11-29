@@ -819,32 +819,38 @@
 	    return false;
 	}
 
+	// A pet sent for a service (order <pet> service ...) is the one served,
+	// but its master pays: canPerformService checked the master's purse.
+	var payer; payer = client;
+	if (client.is_npc() && client.master != null)
+	    payer = client.master;
+
 	// Finish and pay. Prices already adjusted in estimateService
 	if (service.price_silver != null && service.price_silver > 0) {
 	    var new_price;
-	    new_price = .tmp.mob.hagglePrice(client, mob, service.price_silver);
-	    .tmp.currency.pay(client, new_price, true); //в серебре
+	    new_price = .tmp.mob.hagglePrice(payer, mob, service.price_silver);
+	    .tmp.currency.pay(payer, new_price, true); //в серебре
 	    .merchant_bank = .merchant_bank + new_price / 100;
 	    .saveConfig();
 	}
 	else if (service.price_gold > 0) {
 	    var new_price; // convert into silver and haggle
-	    new_price = .tmp.mob.hagglePrice(client, mob, service.price_gold * 100);
-	    .tmp.currency.pay(client, new_price, true); //в серебре
+	    new_price = .tmp.mob.hagglePrice(payer, mob, service.price_gold * 100);
+	    .tmp.currency.pay(payer, new_price, true); //в серебре
 	    .merchant_bank = .merchant_bank + new_price / 100;
 	    .saveConfig();
 	}
 	if (service.price_qp > 0)
-	    .tmp.currency.payQP(client, service.price_qp, true);
+	    .tmp.currency.payQP(payer, service.price_qp, true);
 
 	// Now and then an elder grumbles the coin price down (private
 	// dreamland_fenia utils/aging; the discount itself is in adjustCoin).
 	if (.tmp.aging != null && .tmp.aging.grumble != null) {
 	    try {
 		if (service.price_silver != null && service.price_silver > 0)
-		    .tmp.aging.grumble(client, mob, service.price_silver, "service");
+		    .tmp.aging.grumble(payer, mob, service.price_silver, "service");
 		else if (service.price_gold > 0)
-		    .tmp.aging.grumble(client, mob, service.price_gold, "service");
+		    .tmp.aging.grumble(payer, mob, service.price_gold, "service");
 	    } catch (e);
 	}
 	    
