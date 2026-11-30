@@ -227,8 +227,8 @@
 
     // True for an NPC of fight tier 1..maxTier (1 legend, 2 boss, 3 champion,
     // 5 elite, 7 normal). Strong tiers resist control and instant death: charm
-    // and summon stop at champion (3), instakills and sleep at boss (2), vorpal
-    // at legend (1).
+    // and summon stop at champion (3), instakills and vorpal at boss (2); a
+    // boss sleeps once per boss_sleep_secs (utils/combat sleepBlocked).
     .tmp.mob.isStrongTier = function(ch, maxTier) {
 	var t; t = .tmp.mob.fightTier(ch);
 	return ch.is_npc() && t >= 1 && t <= maxTier;
