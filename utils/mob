@@ -44,6 +44,18 @@
 		ch.wait <= 0);
     };
 
+    // May a buff the onRefresh family installs come back right now? Never
+    // mid-fight, or dispel would be futile. A re-arm (verbose: the tick,
+    // the post-fight calm-down, ai_refresh) also waits for an active owner,
+    // so a dispel on a sleeping mob sticks until it wakes; char_update
+    // retries every tick, so a refusal costs a tick, not the buff. verbose
+    // is false only at spawn (create_mobile_org), which always installs.
+    .tmp.mob.mayRearm = function(ch, verbose) {
+	if (ch.fighting != null)
+	    return false;
+	return !verbose || .tmp.mob.isActive(ch);
+    };
+
     // NPC can perform ambient actions (e.g. randomly emote)
     .tmp.mob.canActAmbient = function(mob) {	
 	return (.tmp.mob.isActive(mob) && mob.is_npc() && 
