@@ -65,7 +65,7 @@
 	var obj; obj = .get_obj_index(vnum).create().obj_to_char(ch);
 	if (verbose)
 	    ch.act(._("{yВ награду ты получаешь {C%1$O4{y, ништяк!{x"), obj);
-	return;
+	return obj;
     };
     
     // Receive exp as a reward
