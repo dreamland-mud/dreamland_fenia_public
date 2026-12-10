@@ -284,17 +284,9 @@
 	// harder to dispel "native" mob affects
 	if (duration == -1) affect_level = affect_level + 5;
 	
-	// Saves model 1: the C++ dispel edges (fight/saves.json "dispel").
-	// Legacy: each level diff adds/subtracts 5% chance to dispel.
-	var d; d = .tmp.spell.savesDispelKnobs();
-	if (d != null) {
-	    save = d.base + (affect_level - dispel_level) * d.per_level;
-	    save = .urange(d.min, save, d.max);
-	}
-	else {
-	    save = 50 + (affect_level - dispel_level) * 5;
-	    save = .urange(5, save, 95);
-	}
+	// The C++ dispel rule (fight/saves.json "dispel", legacy under model 0),
+	// so rooms, items and characters share one curve.
+	save = .savesDispelChance(dispel_level, affect_level);
 
 	return .chance(save);
     };
