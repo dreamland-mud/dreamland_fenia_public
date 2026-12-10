@@ -38,11 +38,14 @@
     trueExtract = function(obj_or_mob) {
 	// Extraction is deferred (C++ callers may still hold the pointer), so mark
 	// it doomed now: .tmp.corpse.position destroys it instead of looting it.
-	// A doomed object is never saved either: quit saves the pfile before the
-	// thread below runs, and would keep a quest item the sweep took away.
+	// A doomed object someone carries is never saved either: quit saves the
+	// pfile before the thread below runs, and would keep a quest item the
+	// sweep took away. Not one on the floor: obj_from_room rewrites the
+	// room's drop file only for objects without nosavedrop, so the flag
+	// there would leave it in the file and bring it back at boot.
 	if (obj_or_mob != null && obj_or_mob.online && !obj_or_mob.dead) {
 	    obj_or_mob.extractPending = true;
-	    if (obj_or_mob.item_type != null)
+	    if (obj_or_mob.item_type != null && .tmp.system.carriedTop(obj_or_mob))
 		obj_or_mob.extra_flags = obj_or_mob.extra_flags | .tables.extra_flags.nosavedrop;
 	}
 	.scheduler.Thread(
@@ -298,6 +301,15 @@
 		pend = "";
 	}
 	return out + "{x";
+    };
+
+    // Is obj's outermost holder a character (not a room, not nowhere)?
+    carriedTop = function(obj) {
+	var top, i;
+	top = obj;
+	for (i = 0; i < 20 && top.in_obj != null; i = i + 1)
+	    top = top.in_obj;
+	return top.carried_by != null;
     };
 
 })
