@@ -62,24 +62,6 @@
 		mob.fighting == null);
     };
     
-    // TO-DO (RUFFINA): replace this with native support for boat_get_types
-    // P.S. And better yet improve the utter hell with "boat types"
-    .tmp.mob.boatType = function(ch) {
-	var boat; boat = "";
-	// Available boat types are added as complementary bits, but in reality
-	// char only uses ONE "boat type" at a time. Let's assume this:
-	// (1) fly --> (2) swim --> (3) boat
-	if (.tmp.mob.valid(ch)) {
-	    if (ch.flying)
-		boat = "fly";
-	    else if (ch.affected_by & .tables.affect_flags.swim)
-		boat = "swim";
-	    else if (ch.boat != null)
-		boat = "boat";
-	}
-	return boat;
-    };
-
     // Basic helper to determine mob's "weight" (based on C++ make_corpse)
     // Calculate in 1/10 of a pound (to match C++), then convert to pounds
     .tmp.mob.weight = function(ch) {		
