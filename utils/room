@@ -396,13 +396,13 @@
     
     // Is there snow lying on the ground here?
     //
-    // Deliberately SEPARATE from hasPuddles rather than folded into it. Winter
-    // precipitation does not leave puddles: global/update drops snowdrifts (obj
-    // vnum 27121, material snow) in .rooms_rain rooms when the season is winter,
-    // and create_rain_puddle (vnum 75) in every other season. A room never gets
-    // both. So hasPuddles -- which only knows vnum 75 -- is false all winter in
-    // exactly the rooms the weather just covered, and every "is the ground wet"
-    // test in the game quietly stops working for a quarter of the year.
+    // Deliberately SEPARATE from hasPuddles rather than folded into it. Snow
+    // does not leave puddles: global/update drops snowdrifts (obj vnum 27121,
+    // material snow) in .rooms_rain rooms in the region's snow season
+    // (room.snowSeason), and create_rain_puddle (vnum 75) otherwise. A room
+    // never gets both. So hasPuddles -- which only knows vnum 75 -- is false
+    // all snow season in exactly the rooms the weather just covered, and every
+    // "is the ground wet" test in the game quietly stops working for months.
     //
     // Widening hasPuddles would have been the one-line fix and the wrong one:
     // its six callers each want a DIFFERENT answer about snow. Sneaking over a
@@ -487,14 +487,14 @@
     // forges, smithing) which never come through here. Fire in the rain is
     // therefore damped twice, on purpose.
     //
-    // Not modelled, for lack of an input: WIND. weather_data carries mmhg and
-    // change (core/calendar.h), and they are what drives the whole sky ladder,
-    // but neither is bound to Fenia -- so .sky == 3 is the only storm signal
-    // and it means heavy rain as much as it means gale. That is why sand LOSES
-    // power in a thunderstorm: soaked grains cannot loft, and the wind half of
-    // .sky == 3 is a guess where the wet half is not. Wind as a game force
-    // lives in the hurricane and sand storm spells, i.e. in the power the
-    // caller passes, not in the room.
+    // Not modelled, for lack of an input: WIND. The room's region carries
+    // pressure and its trend (room.mmhg, room.mmhgChange), which drive the
+    // whole sky ladder, but neither is a wind -- so room.sky == 3 is the only
+    // storm signal and it means heavy rain as much as it means gale. That is
+    // why sand LOSES power in a thunderstorm: soaked grains cannot loft, and
+    // the wind half of room.sky == 3 is a guess where the wet half is not.
+    // Wind as a game force lives in the hurricane and sand storm spells,
+    // i.e. in the power the caller passes, not in the room.
     .tmp.room.elementModKind = function(room, element, kind) {
 	if (room == null) return 0;
 
@@ -527,13 +527,18 @@
 				      || sect == .tables.sector_table.water_noswim);
 	var water; water = (wet_sector || puddles);
 	// Snow on the ground, and precipitation split by whether it is LIQUID.
-	// .sky == 2 in winter is snowfall, not rain, and reading it as rain gave
-	// every "rain" row to a snowstorm -- which is directionally right for fire
-	// and backwards for anything that cares whether the water is frozen.
+	// room.sky == 2 in the region's snow season is snowfall, not rain, and
+	// reading it as rain gave every "rain" row to a snowstorm -- which is
+	// directionally right for fire and backwards for anything that cares
+	// whether the water is frozen. The snow season (room.snowSeason) also
+	// stands for cold air below: it follows the region's climate, while
+	// .season is the calendar for the whole world.
 	var snow; snow = .tmp.room.hasSnow(room);
-	var snowfall; snowfall = (outside && .sky >= 2 && .season == "winter");
-	var rain; rain = (outside && .sky == 2 && .season != "winter");
-	var storm; storm = (outside && .sky == 3 && .season != "winter");
+	var sky; sky = room.sky;
+	var cold; cold = room.snowSeason;
+	var snowfall; snowfall = (outside && sky >= 2 && cold);
+	var rain; rain = (outside && sky == 2 && !cold);
+	var storm; storm = (outside && sky == 3 && !cold);
 	var desert; desert = (sect == .tables.sector_table.desert);
 	var air; air = (sect == .tables.sector_table.air);
 	var forest; forest = (sect == .tables.sector_table.forest);
@@ -581,7 +586,7 @@
 		if (rain || storm || snowfall) mod = mod - 2;
 		if (flooded) mod = mod - 2;
 		if (snow) mod = mod - 1; // snow is the one material with burns: -1
-		if (.season == "winter") mod = mod - 1;   // cold damp fuel
+		if (cold) mod = mod - 1;                  // cold damp fuel
 		if (.season == "summer" && outside && blazing) mod = mod + 1;
 		if (desert && blazing) mod = mod + 1;     // preheated and dry
 		if (forest) mod = mod + 1;                // continuous fuel
@@ -598,7 +603,7 @@
 	    if (contact) {
 		// A wet target couples to cold -- frostbite in soaked clothes
 		// is interface physics, the same argument as shock's puddle.
-		if (.season == "winter") mod = mod + 1;
+		if (cold) mod = mod + 1;
 		if (snow) mod = mod + 1; // a snowdrift is a heat sink
 		if (desert && blazing) mod = mod - 1;
 		if (hot) mod = mod - 1;
@@ -606,7 +611,7 @@
 	    else {
 		if (storm || snowfall) mod = mod + 1;     // wind chill
 		if (snow) mod = mod + 1;                  // snow-covered ground
-		if (.season == "winter") mod = mod + 2;
+		if (cold) mod = mod + 2;
 		if (.season == "summer" && outside && blazing) mod = mod - 1;
 		if (desert) {
 		    if (blazing) mod = mod - 2;           // noon in the sand
@@ -675,7 +680,7 @@
 		if (storm) mod = mod - 2;             // washout and scatter
 		else if (rain) mod = mod - 1;
 		else if (snowfall) {                  // a blizzard scatters it too
-		    if (.sky == 3) mod = mod - 2;
+		    if (sky == 3) mod = mod - 2;
 		    else mod = mod - 1;
 		}
 		if (air) mod = mod - 2;               // nothing confines it
@@ -684,7 +689,7 @@
 		// air pools and holds gas at ground level; thermals lift and
 		// shred a cloud; still air under a canopy keeps it where it
 		// fell; a burning room convects it away.
-		if (.season == "winter") mod = mod + 1;
+		if (cold) mod = mod + 1;
 		if (desert && blazing) mod = mod - 1;
 		if (forest) mod = mod + 1;
 		if (hot) mod = mod - 1;
@@ -714,7 +719,7 @@
 		if (field) mod = mod + 1;    // loose soil and dust
 		if (air) mod = mod + 1;      // winds aloft keep the flux up
 		if (rain) mod = mod - 1;     // wet grains clump
-		// .sky == 3 is a thunderstorm, and there is no wind input in
+		// room.sky == 3 is a thunderstorm, and there is no wind input in
 		// the engine to read the gale half of it out of. Soaked
 		// particulate cannot loft, so the rain physics wins over the
 		// wind guess: a sandstorm fizzles in a downpour.
