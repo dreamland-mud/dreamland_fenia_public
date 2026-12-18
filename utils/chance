@@ -24,9 +24,10 @@
 	    && ch.profession.name == "thief") {
 	    var bonus; bonus = .number_range(1, 10);
 	    if (bonus > 5) {
-		msgRu = msgRu + "{1{GПохоже, ворам сегодня фартит больше обычного.{/{2";
-		msgEn = msgEn + "{1{GLooks like thieves are in luck today.{/{2";
-		msgUa = msgUa + "{1{GСхоже, крадіям сьогодні фартить більше звичайного.{/{2";
+		if (msgRu != "") { msgRu = msgRu + "{/"; msgEn = msgEn + "{/"; msgUa = msgUa + "{/"; }
+		msgRu = msgRu + "{1{GПохоже, ворам сегодня фартит больше обычного.{2";
+		msgEn = msgEn + "{1{GLooks like thieves are in luck today.{2";
+		msgUa = msgUa + "{1{GСхоже, крадіям сьогодні фартить більше звичайного.{2";
 	    }
 	    success = success + bonus;
 	}
@@ -35,6 +36,7 @@
 	if (.tmp.religion.hasMark(ch, false) &&
 	    (ch.religion.patrons(ch) || ch.profession.name == "cleric")) {
 	    success = success + 1;
+	    if (msgRu != "") { msgRu = msgRu + "{/"; msgEn = msgEn + "{/"; msgUa = msgUa + "{/"; }
 	    msgRu = msgRu + "{1{CТы чувствуешь особое покровительство " + ch.religion.nameRus.ruscase(2) + " -- удача на твоей стороне!{2";
 	    msgEn = msgEn + "{1{CYou feel the special patronage of " + ch.religion.shortDescr + " -- luck is on your side!{2";
 	    msgUa = msgUa + "{1{CТи відчуваєш особливе заступництво " + ch.religion.nameUa.ruscase(2) + " -- удача на твоєму боці!{2";
