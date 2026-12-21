@@ -1583,13 +1583,22 @@
     };
 
     // canRescueMaster's checks on the enemy it would pull off the master.
+    // Never from a player.
     .tmp.mob.canRescueFrom = function(ch, enemy) {
+	return .tmp.mob.rescueFromOk(ch, enemy, false);
+    };
+
+    // canRescueFrom with the player rule as an argument: allowPlayer true
+    // lets follower ch pull a player off its master too (the Guild brute,
+    // once a fight, utils/cant). Fenia has no optional arguments, so the
+    // two-argument canRescueFrom stays for every other caller.
+    .tmp.mob.rescueFromOk = function(ch, enemy, allowPlayer) {
 	return (enemy != null && enemy != ch
 		&& .tmp.mob.valid(enemy)
 		&& enemy.in_room == ch.master.in_room
 		&& ch.can_see_mob(enemy)
 		&& !ch.is_safe(enemy)
-		&& enemy.is_npc() // don't auto-save vs. PC/PK
+		&& (enemy.is_npc() || allowPlayer == true) // no auto-save vs. PC/PK unless asked
 		&& (enemy.off_flags & .tables.off_flags.area_attack) == 0);
     };
 })
