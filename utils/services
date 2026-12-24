@@ -44,7 +44,7 @@
 	var servicers; servicers = .List();
 	var anyServicer; anyServicer = false;
 	for (mob in client.in_room.ppl.sub(client)) {
-	    if (.tmp.mob.isServicer(mob) || .tmp.mob.isJeweler(mob)) {
+	    if (.tmp.mob.isServicer(mob) || .tmp.mob.isJeweler(mob) || .tmp.mob.isFence(mob)) {
 		anyServicer = true;
 		if (.tmp.mob.canServe(mob, client))
 		    servicers.push_back(mob);
@@ -118,6 +118,18 @@
 	    mob.say(say);
 	    return false;
 	}
+
+	// A fence serves only those it trades with, and refuses in the shop's words.
+	if (.tmp.mob.isFence(mob)) {
+	    var v; v = .Map();
+	    v.mob = mob;
+	    v.cfg = .tmp.shop.cfgOf(mob);
+	    v.refusal = .tmp.shop.refusal(client, mob, v.cfg);
+	    if (v.refusal != "") {
+		.tmp.shop.refuseSay(client, v);
+		return false;
+	    }
+	}
 	return true;
     };
     
@@ -156,7 +168,8 @@
 	// Sanity checks: mob is dead or doesn't have [service] behaviors
 	// TO-DO: refactor this to identify service behaviors faster
 	var jeweler; jeweler = .tmp.mob.valid(mob) && .tmp.mob.isJeweler(mob);
-	if (!jeweler && (!.tmp.mob.valid(mob) || behaviors.size() <= 0 ||
+	var fence; fence = .tmp.mob.valid(mob) && .tmp.mob.isFence(mob);
+	if (!jeweler && !fence && (!.tmp.mob.valid(mob) || behaviors.size() <= 0 ||
 	    (!behaviors.has("healer") && 
 	     !behaviors.has("blacksmith") &&
 	     !behaviors.has("sage") &&
@@ -173,6 +186,9 @@
 		var offered; offered = all_services[s].behaviors.contains(b);
 		if (jeweler && all_services[s].name == "repair")
 		    offered = true;
+		// Nor does a fence's: identify, for the price a sage asks.
+		if (fence && all_services[s].name == "identify")
+		    offered = true;
 		if (offered) {
 		    service = .Map();
 		    service.name = all_services[s].name;
@@ -188,7 +204,7 @@
 		    service.no_target = false;
 		    mob_services.push_back(service);
 		    service = null;
-		    if (jeweler) break;
+		    if (jeweler || fence) break;
 		}
 	    }
 	}
@@ -537,7 +553,8 @@
 	    if (client.getClan() == "BATTLERAGER" ||
 		(client.is_npc() && client.master != null && client.master.getClan() == "BATTLERAGER"))
 		msg = msg + viewer.print(._("Я опасаюсь прогневать воинов Клана Ярости своими заклинаниями."));
-	    else if (mob.mana < .Skill(service.spell).mana(mob))
+	    // A fence has no caster's mana pool, some could never afford the spell.
+	    else if (!.tmp.mob.isFence(mob) && mob.mana < .Skill(service.spell).mana(mob))
 		msg = msg + viewer.print(._("Погоди, %1$C1, дай мне пару минут перевести дух и восстановить энергию."), client);
 	    else if (service.target == "object") {
 		// Most spells have helpers to check for eligibility
