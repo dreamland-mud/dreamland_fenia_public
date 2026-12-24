@@ -235,6 +235,7 @@
 	names.push_back("deadly venom");
 	names.push_back("black death");
 	names.push_back("cursed lands");
+	names.push_back("consecrate");
 	names.push_back("evil spirit");
 
 	var found; found = "";
