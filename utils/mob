@@ -1601,4 +1601,13 @@
 		&& (enemy.is_npc() || allowPlayer == true) // no auto-save vs. PC/PK unless asked
 		&& (enemy.off_flags & .tables.off_flags.area_attack) == 0);
     };
+
+    // A fence: a shopkeeper with props.shopper.fence 1 (private
+    // dreamland_fenia utils/shop, absent on a public-only build).
+    .tmp.mob.isFence = function(ch) {
+	if (!ch.is_npc() || .tmp.shop == null || .tmp.shop.isFence == null)
+	    return false;
+	var cfg; cfg = .tmp.shop.cfgOf(ch);
+	return cfg != null && .tmp.shop.isFence(cfg);
+    };
 })
