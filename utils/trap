@@ -241,8 +241,11 @@
 	var found; found = "";
 	var n;
 	for (n in names) {
-	    if (found == "" && room.isAffected(n))
-		found = "trap";
+	    // isAffected throws for a skill that is not loaded: skip that name only
+	    try {
+		if (found == "" && room.isAffected(n))
+		    found = "trap";
+	    } catch (e);
 	}
 	return found;
     };
