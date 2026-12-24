@@ -235,13 +235,17 @@
 	names.push_back("deadly venom");
 	names.push_back("black death");
 	names.push_back("cursed lands");
+	names.push_back("consecrate");
 	names.push_back("evil spirit");
 
 	var found; found = "";
 	var n;
 	for (n in names) {
-	    if (found == "" && room.isAffected(n))
-		found = "trap";
+	    // isAffected throws for a skill that is not loaded: skip that name only
+	    try {
+		if (found == "" && room.isAffected(n))
+		    found = "trap";
+	    } catch (e);
 	}
 	return found;
     };
