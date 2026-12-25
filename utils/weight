@@ -81,10 +81,6 @@
 		return 52;
 	    if (c == "spear")
 		return 132;
-	    if (c == "lance" && two)
-		return 129;
-	    if (c == "lance")
-		return 152;
 	    if (c == "bow" && two)
 		return 369;
 	    if (c == "bow")
