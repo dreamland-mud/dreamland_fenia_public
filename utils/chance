@@ -56,7 +56,11 @@
 	if (!ch.is_npc() && .tmp.drug != null && .tmp.drug.luck != null)
 	    success = success + .tmp.drug.luck(ch);
 
-	// TO-DO: Add karma and global enchantments here
+	// The boon a Path won from its herald (dreamland_fenia utils/worldboss)
+	if (!ch.is_npc() && .tmp.wboss != null && .tmp.wboss.luck != null)
+	    success = success + .tmp.wboss.luck(ch);
+
+	// TO-DO: Add karma here
 
 	success = .urange(1, success, 99); // there's always a chance!
 
