@@ -186,8 +186,8 @@
 		var offered; offered = all_services[s].behaviors.contains(b);
 		if (jeweler && all_services[s].name == "repair")
 		    offered = true;
-		// Nor does a fence's: identify, for the price a sage asks.
-		if (fence && all_services[s].name == "identify")
+		// Nor do a fence's: everything a sage offers, at a sage's prices.
+		if (fence && all_services[s].behaviors.contains("sage"))
 		    offered = true;
 		if (offered) {
 		    service = .Map();
