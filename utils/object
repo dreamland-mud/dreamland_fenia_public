@@ -235,8 +235,9 @@
 	
     // What equipping multiplies an armor's values by. Mirrors <armorCoef> in
     // dreamland_world/wearlocations, which Fenia has no accessor for: best slot wins.
+    // Not gated on .tmp.object.valid: an item worn down to condition 0 keeps its slot.
     .tmp.object.armorCoef = function(obj) {
-	if (!.tmp.object.valid(obj)) return 1;
+	if (obj == null || obj.dead) return 1;
 	var f, W; f = obj.wear_flags; W = .tables.wear_flags;
 	if (f & W.wear_body) return 4;
 	if (f & (W.wear_shield | W.wear_horse)) return 3;
@@ -244,12 +245,14 @@
 	return 1;
     };
 	
+    // Always a Map with value0..value3, all zero when there is no armor to read.
+    // Condition 0 still counts: armorColumn halves it, as the engine does.
     .tmp.object.getTrueAC = function(obj) {
-	if (!.tmp.object.valid(obj)) return 0;
 	var ac, armorCoef; ac = .Map();
-	armorCoef = .tmp.object.armorCoef(obj);
 	ac.value0 = 0; ac.value1 = 0; ac.value2 = 0; ac.value3 = 0;
-	if (obj.item_type & .tables.item_table.armor) {
+	if (obj == null || obj.dead) return ac;
+	armorCoef = .tmp.object.armorCoef(obj);
+	if (obj.item_type == .tables.item_table.armor) {
 	    ac.value0 = obj.armorColumn(0) * armorCoef;
 	    ac.value1 = obj.armorColumn(1) * armorCoef;
 	    ac.value2 = obj.armorColumn(2) * armorCoef;
